@@ -1,0 +1,26 @@
+---
+import Section from '../ui/Section.astro';
+import Timeline from '../ui/Timeline.astro';
+import TimelineItem from '../ui/TimelineItem.astro';
+import { experiences } from '../../data/experience';
+---
+
+<Section id="experience">
+  <h2 class="font-display text-headline-lg mb-16 flex items-center gap-4">
+    <span class="text-primary">02.</span>
+    Experiencia Profesional
+    <span class="h-px bg-border flex-grow hidden lg:block"></span>
+  </h2>
+
+  <Timeline>
+    {experiences.map((exp) => (
+      <TimelineItem
+        period={exp.period}
+        role={exp.role}
+        company={exp.company}
+        description={exp.description}
+        achievements={exp.achievements}
+      />
+    ))}
+  </Timeline>
+</Section>

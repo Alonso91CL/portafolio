@@ -1,0 +1,16 @@
+---
+export interface Props {
+  class?: string;
+  as?: 'div' | 'a';
+  href?: string;
+  hover?: boolean;
+}
+
+const { as: Tag = 'div', hover = true, href } = Astro.props;
+const hoverClass = hover ? 'hover:border-primary cursor-pointer' : '';
+const linkClass = Tag === 'a' ? `href="${href}"` : '';
+---
+
+<div class="glass-card rounded-xl p-8 {hoverClass} transition-all {Astro.props.class || ''}">
+  <slot />
+</div>

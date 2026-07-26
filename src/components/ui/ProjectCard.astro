@@ -1,0 +1,51 @@
+---
+import Chip from './Chip.astro';
+import type { Project } from '../../data/projects';
+
+export interface Props {
+  project: Project;
+  class?: string;
+}
+
+const { project } = Astro.props;
+---
+
+{
+  project.type === 'image' ? (
+    <div class="group relative overflow-hidden rounded-xl glass-card h-[400px] cursor-pointer {Astro.props.class || ''}">
+      <div class="absolute inset-0 bg-gradient-to-t from-bg via-transparent to-transparent z-10"></div>
+      <div class="absolute inset-0 bg-cover bg-center group-hover:scale-105 transition-transform duration-1000 grayscale group-hover:grayscale-0" style="background-image: linear-gradient(135deg, var(--color-surface-container) 0%, var(--color-bg) 100%);"></div>
+      <div class="absolute bottom-0 left-0 p-8 z-20">
+        <div class="flex gap-2 mb-3 flex-wrap">
+          {project.tags.map((tag) => (
+            <Chip variant="outline">{tag}</Chip>
+          ))}
+        </div>
+        <h3 class="font-display text-headline-md text-fg mb-2">{project.title}</h3>
+        <p class="text-muted-fg max-w-lg mb-4">{project.description}</p>
+        <span class="material-symbols-outlined text-primary group-hover:translate-x-2 transition-transform">arrow_right_alt</span>
+      </div>
+    </div>
+  ) : (
+    <div class="group relative overflow-hidden rounded-xl glass-card h-[300px] cursor-pointer {Astro.props.class || ''}">
+      <div class="absolute inset-0 bg-gradient-to-br from-surface-container to-bg p-8 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-2 mb-4">
+            <span class="material-symbols-outlined text-primary">{project.icon || 'code'}</span>
+            <span class="font-mono text-code-label uppercase text-muted-fg">{project.category || 'Proyecto'}</span>
+          </div>
+          <h3 class="font-display text-headline-md text-fg mb-2">{project.title}</h3>
+          <p class="text-muted-fg">{project.description}</p>
+        </div>
+        <div class="flex justify-between items-center">
+          <div class="flex gap-2">
+            {project.tags.map((tag) => (
+              <span class="text-xs text-muted-fg">#{tag}</span>
+            ))}
+          </div>
+          <span class="material-symbols-outlined text-muted-fg group-hover:text-primary transition-colors">terminal</span>
+        </div>
+      </div>
+    </div>
+  )
+}

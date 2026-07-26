@@ -1,0 +1,101 @@
+---
+import Section from '../ui/Section.astro';
+import { profile } from '../../data/profile';
+---
+
+<Section id="contact">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+    <div>
+      <h2 class="font-display text-headline-lg mb-8 flex items-center gap-4">
+        <span class="text-primary">04.</span>
+        Contacto
+      </h2>
+      <p class="text-muted-fg font-body text-body-lg mb-12">
+        ¿Tienes un desafío técnico interesante? Hablemos sobre cómo puedo ayudarte a materializar tu visión tecnológica.
+      </p>
+
+      <div class="space-y-6">
+        <a href={profile.social.mail} class="flex items-center gap-4 group">
+          <div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center border border-border/30 group-hover:border-primary transition-colors">
+            <span class="material-symbols-outlined text-primary">mail</span>
+          </div>
+          <span class="font-body text-body-md">{profile.email}</span>
+        </a>
+
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center border border-border/30">
+            <span class="material-symbols-outlined text-primary">call</span>
+          </div>
+          <span class="font-body text-body-md">{profile.phone}</span>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center border border-border/30">
+            <span class="material-symbols-outlined text-primary">share</span>
+          </div>
+          <div class="flex gap-4">
+            <a href={profile.social.linkedin} target="_blank" rel="noopener noreferrer" class="text-muted-fg hover:text-primary transition-colors font-body">
+              LinkedIn
+            </a>
+            <a href={profile.social.github} target="_blank" rel="noopener noreferrer" class="text-muted-fg hover:text-primary transition-colors font-body">
+              GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-surface-container rounded-2xl p-8 border border-border/20">
+      <form id="contact-form" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-2">
+            <label class="font-mono text-caption uppercase tracking-wider text-muted-fg">Nombre</label>
+            <input
+              type="text"
+              name="name"
+              placeholder="Tu nombre"
+              class="w-full bg-surface-dim border border-border/50 rounded-lg p-3 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-fg"
+              required
+            />
+          </div>
+          <div class="space-y-2">
+            <label class="font-mono text-caption uppercase tracking-wider text-muted-fg">Email</label>
+            <input
+              type="email"
+              name="email"
+              placeholder="hola@ejemplo.com"
+              class="w-full bg-surface-dim border border-border/50 rounded-lg p-3 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-fg"
+              required
+            />
+          </div>
+        </div>
+        <div class="space-y-2">
+          <label class="font-mono text-caption uppercase tracking-wider text-muted-fg">Asunto</label>
+          <input
+            type="text"
+            name="subject"
+            placeholder="Propuesta de proyecto"
+            class="w-full bg-surface-dim border border-border/50 rounded-lg p-3 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-fg"
+          />
+        </div>
+        <div class="space-y-2">
+          <label class="font-mono text-caption uppercase tracking-wider text-muted-fg">Mensaje</label>
+          <textarea
+            name="message"
+            placeholder="Cuéntame sobre tu proyecto..."
+            rows={4}
+            class="w-full bg-surface-dim border border-border/50 rounded-lg p-3 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all resize-none text-fg"
+            required
+          ></textarea>
+        </div>
+        <button
+          type="submit"
+          class="w-full bg-primary text-primary-fg py-4 rounded-lg font-bold flex justify-center items-center gap-2 hover:opacity-90 active:scale-[0.98] transition-all"
+        >
+          Enviar mensaje
+          <span class="material-symbols-outlined">send</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</Section>

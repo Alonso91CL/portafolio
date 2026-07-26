@@ -1,0 +1,55 @@
+---
+import Button from '../ui/Button.astro';
+import { profile } from '../../data/profile';
+---
+
+<section id="hero" class="relative min-h-[90vh] flex items-center pt-20 overflow-hidden">
+  <div class="absolute inset-0 pointer-events-none overflow-hidden">
+    <div class="bg-blob absolute -top-[10%] -left-[10%] w-[40%] h-[40%] bg-primary/10 rounded-full"></div>
+    <div class="bg-blob absolute top-[60%] -right-[5%] w-[30%] h-[30%] bg-primary/5 rounded-full" style="animation-delay: -5s;"></div>
+  </div>
+
+  <div class="relative z-10 w-full px-margin-mobile lg:px-margin-desktop max-w-container mx-auto">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+      <div class="space-y-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 bg-primary-container text-primary-container-fg rounded-full">
+          <span class="w-2 h-2 bg-primary rounded-full animate-pulse shadow-[0_0_8px_var(--color-primary)]"></span>
+          <span class="font-mono text-code-label uppercase tracking-widest">{profile.availability}</span>
+        </div>
+
+        <h1 class="font-display text-3xl lg:text-4xl leading-tight w-max max-w-full">
+          <span class="block text-xl lg:text-2xl font-medium text-muted-fg mb-1">{profile.name}</span>
+          Analista de Sistemas <span class="text-primary">Full Stack</span>
+        </h1>
+
+        <p class="font-body text-body-lg text-muted-fg max-w-lg">
+          {profile.description}
+        </p>
+
+        <div class="flex flex-wrap gap-4">
+          <Button href="#projects" variant="primary" size="lg">
+            Ver Proyectos
+            <span class="material-symbols-outlined">arrow_forward</span>
+          </Button>
+          <Button href="#contact" variant="secondary" size="lg">
+            Contacto
+          </Button>
+        </div>
+
+        <div class="flex items-center gap-2 text-muted-fg font-body text-caption">
+          <span class="material-symbols-outlined text-sm">location_on</span>
+          {profile.location}
+        </div>
+      </div>
+
+      <div class="flex justify-center items-center">
+        <div class="relative group max-w-xs lg:max-w-sm mx-auto">
+          <div class="absolute -inset-4 bg-primary/20 rounded-full blur-2xl group-hover:bg-primary/30 transition-all duration-700"></div>
+          <div class="relative w-full aspect-square rounded-full border-4 border-primary/30 overflow-hidden shadow-2xl grayscale group-hover:grayscale-0 transition-all duration-700">
+            <img src="/images/profile.png" alt={profile.name} class="w-full h-full object-cover" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,109 @@
+---
+import ThemeToggle from './ThemeToggle';
+import { navLinks, siteTitle } from '../../data/navigation';
+---
+
+<nav id="navbar" class="fixed top-0 w-full z-50 bg-bg/80 backdrop-blur-xl border-b border-border/30 transition-transform duration-300">
+  <div class="flex justify-between items-center px-margin-mobile lg:px-margin-desktop h-20 max-w-container mx-auto">
+    <a href="#" class="font-display text-headline-md font-bold tracking-tighter text-primary">
+      {siteTitle}
+    </a>
+
+    <div class="hidden md:flex items-center gap-8">
+      {navLinks.map((link) => (
+        <a
+          href={link.href}
+          class="text-muted-fg hover:text-primary transition-colors font-body text-body-md nav-link"
+        >
+          {link.label}
+        </a>
+      ))}
+      <ThemeToggle client:load />
+    </div>
+
+    <div class="md:hidden flex items-center gap-4">
+      <ThemeToggle client:load />
+      <button id="menu-toggle" class="p-2 text-primary">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+    </div>
+  </div>
+  <div id="mobile-menu" class="md:hidden hidden bg-bg border-t border-border/30">
+    <div class="flex flex-col px-margin-mobile py-6 space-y-4">
+      {navLinks.map((link) => (
+        <a
+          href={link.href}
+          class="text-muted-fg hover:text-primary transition-colors font-body text-body-md nav-link"
+        >
+          {link.label}
+        </a>
+      ))}
+    </div>
+  </div>
+</nav>
+
+<script>
+  const nav = document.getElementById('navbar');
+  const menuToggle = document.getElementById('menu-toggle');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const sections = document.querySelectorAll('section[id]');
+
+  let lastScroll = 0;
+
+  window.addEventListener('scroll', () => {
+    const currentScroll = window.pageYOffset;
+
+    if (currentScroll <= 0) {
+      nav.classList.remove('-translate-y-full');
+      return;
+    }
+
+    if (currentScroll > lastScroll && currentScroll > 80) {
+      nav.classList.add('-translate-y-full');
+    } else {
+      nav.classList.remove('-translate-y-full');
+    }
+
+    lastScroll = currentScroll;
+
+    let current = '';
+    sections.forEach((section) => {
+      const top = section.offsetTop - 200;
+      if (pageYOffset >= top) {
+        current = section.getAttribute('id');
+      }
+    });
+
+    navLinks.forEach((link) => {
+      link.classList.toggle('text-primary', link.getAttribute('href') === `#${current}`);
+      link.classList.toggle('text-muted-fg', link.getAttribute('href') !== `#${current}`);
+    });
+  });
+
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener('click', function (e) {
+      const href = this.getAttribute('href');
+      e.preventDefault();
+      if (href === '#') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const target = document.querySelector(href);
+      if (target) {
+        const rect = target.getBoundingClientRect();
+        window.scrollTo({
+          top: rect.top + window.scrollY - 80,
+          behavior: 'smooth',
+        });
+      }
+    });
+  });
+
+  const mobileMenuBtn = document.getElementById('menu-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+  if (mobileMenuBtn && mobileMenu) {
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+  }
+</script>

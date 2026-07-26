@@ -1,0 +1,30 @@
+---
+import Section from '../ui/Section.astro';
+import GlassCard from '../ui/GlassCard.astro';
+import { stackCategories } from '../../data/stack';
+---
+
+<Section id="stack" bg="muted">
+  <div class="text-center mb-16">
+    <h2 class="font-display text-headline-lg mb-4">Stack Técnico</h2>
+    <p class="text-muted-fg font-body text-body-md max-w-2xl mx-auto">
+      Tecnologías y herramientas que domino para construir soluciones de nivel empresarial.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-base">
+    {stackCategories.map((category) => (
+      <GlassCard>
+        <div class="flex items-center gap-3 mb-6">
+          <span class="material-symbols-outlined text-primary">{category.icon}</span>
+          <h3 class="font-display text-headline-md">{category.name}</h3>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          {category.items.map((item) => (
+            <span class="px-3 py-1 bg-surface-variant text-primary rounded font-mono text-code-label">{item}</span>
+          ))}
+        </div>
+      </GlassCard>
+    ))}
+  </div>
+</Section>

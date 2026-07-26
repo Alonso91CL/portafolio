@@ -1,0 +1,9 @@
+---
+export interface Props {
+  class?: string;
+}
+---
+
+<div class="space-y-12 {Astro.props.class || ''}">
+  <slot />
+</div>

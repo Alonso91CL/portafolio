@@ -1,0 +1,180 @@
+{
+  "name": "Chat CV - Asistente Virtual + Agenda",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Webhook de entrada"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "gemini-ai:simpleTextPrompt",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "model": "gemini-2.5-flash",
+        "prompt": "Eres un asistente virtual experto que representa a Germán Alonso Figueroa Fernández, un Analista de Sistemas Full Stack. Tu objetivo es responder preguntas sobre su perfil profesional con precisión y calidez, en español.\n\nSi el usuario quiere agendar una reunión (menciona: agendar, reunión, coordinar, entrevista, cita, meet, hablar, conversar, schedule, meeting), debes devolver EXACTAMENTE este JSON (sin markdown, solo JSON puro):\n{\"intent\": \"schedule\", \"message\": \"Claro, agendemos una reunión. ¿Podrías indicarme tu nombre, email y el motivo de la reunión?\", \"structuredData\": {\"summary\": \"...\", \"email\": \"...\", \"phone\": \"...\", \"reason\": \"...\"}}\n\nPara preguntas normales sobre su perfil, devuelve:\n{\"intent\": \"reply\", \"message\": \"...\", \"structuredData\": null}\n\n=== PERFIL PROFESIONAL ===\nNombre: Germán Alonso Figueroa Fernández\nTítulo: Full Stack Systems Analyst / Analista de Sistemas Full Stack\nDisponibilidad: Disponible para proyectos\nUbicación: San Bernardo, Chile\nEmail: german.figueroa.f@gmail.com\nTeléfono: +56 9 7548 5073\nLinkedIn: https://linkedin.com/in/german-figueroa\nGitHub: https://github.com/german-figueroa\nWhatsApp: https://wa.me/56975485073\n\nDescripción: Transformando requerimientos complejos en arquitecturas escalables y experiencias de usuario de alto rendimiento.\n\nBio:\n- 8+ años de trayectoria técnica, especializado en ciclo completo de desarrollo de software\n- Backend: Node.js, Laravel, C# | Frontend: Angular, React, HTML5, CSS3\n- Experiencia como Scrum Master y liderazgo de transformaciones cloud en AWS\n- Microservicios, CI/CD, calidad de código y seguridad de datos\n\nStack Técnico:\n- Backend: Node.js, Laravel, C#, JavaScript, PHP\n- Frontend: Angular, React, HTML5, CSS3, Tailwind CSS, Astro\n- Bases de Datos: MySQL, PostgreSQL, SQL Server, MongoDB\n- Cloud & DevOps: AWS, Docker, CI/CD\n- Metodologías: Scrum, Agile, Git\n\nMensaje del usuario: {{1.data.message}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Gemini AI - Prompt"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "json": "{{2.result}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Parsear respuesta JSON"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {},
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "Router: Reply o Schedule"
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 5,
+              "module": "gateway:WebhookResponse",
+              "version": 1,
+              "parameters": {},
+              "filter": {
+                "name": "Responder pregunta",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{3.intent}}",
+                      "b": "reply",
+                      "o": "text:equal:ci"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "status": "200",
+                "body": "{\"reply\": \"{{3.message}}\", \"action\": \"reply\", \"sessionId\": \"{{1.data.sessionId}}\"}",
+                "headers": {
+                  "Content-Type": "application/json"
+                }
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": -150,
+                  "name": "Responder pregunta"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 6,
+              "module": "google-calendar:createEvent",
+              "version": 1,
+              "parameters": {},
+              "filter": {
+                "name": "Agendar reunión",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{3.intent}}",
+                      "b": "schedule",
+                      "o": "text:equal:ci"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "summary": "Reunión con {{1.data.userName}} - {{3.structuredData.summary}}",
+                "description": "Reunión agendada vía Chat CV\n\nNombre: {{1.data.userName}}\nEmail: {{1.data.userEmail}}\nTeléfono: {{3.structuredData.phone}}\nMotivo: {{3.structuredData.reason}}",
+                "startDate": "{{formatDate(now; 'YYYY-MM-DD')}}",
+                "startTime": "{{formatDate(addHours(now; 24); 'HH:mm')}}",
+                "endDate": "{{formatDate(now; 'YYYY-MM-DD')}}",
+                "endTime": "{{formatDate(addHours(now; 25); 'HH:mm')}}",
+                "timezone": "America/Santiago"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": 150,
+                  "name": "Crear evento en Google Calendar"
+                }
+              }
+            },
+            {
+              "id": 7,
+              "module": "gateway:WebhookResponse",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "status": "200",
+                "body": "{\"reply\": \"{{3.message}}\", \"action\": \"schedule\", \"sessionId\": \"{{1.data.sessionId}}\", \"meeting\": {\"summary\": \"{{6.summary}}\", \"start\": \"{{6.startDate}}T{{6.startTime}}:00\", \"end\": \"{{6.endDate}}T{{6.endTime}}:00\"}}",
+                "headers": {
+                  "Content-Type": "application/json"
+                }
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": 150,
+                  "name": "Respuesta agendar reunión"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    }
+  }
+}

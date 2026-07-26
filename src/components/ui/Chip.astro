@@ -1,0 +1,20 @@
+---
+export interface Props {
+  variant?: 'default' | 'tag' | 'outline';
+  class?: string;
+}
+
+const { variant = 'default' } = Astro.props;
+
+const variants = {
+  default: 'bg-primary-container text-primary-container-fg',
+  tag: 'bg-surface-variant text-primary',
+  outline: 'border border-primary/30 text-primary backdrop-blur-md',
+};
+
+const base = 'inline-block px-3 py-1 font-mono text-code-label uppercase rounded';
+---
+
+<span class={`${base} ${variants[variant]} ${Astro.props.class || ''}`}>
+  <slot />
+</span>

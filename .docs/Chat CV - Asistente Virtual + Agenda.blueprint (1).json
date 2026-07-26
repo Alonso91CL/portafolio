@@ -1,0 +1,462 @@
+﻿{
+    "name":  "Chat CV - Asistente Virtual + Agenda",
+    "flow":  [
+                 {
+                     "id":  1,
+                     "module":  "gateway:CustomWebHook",
+                     "version":  1,
+                     "parameters":  {
+                                        "hook":  2618759,
+                                        "maxResults":  1
+                                    },
+                     "mapper":  {
+
+                                },
+                     "metadata":  {
+                                      "designer":  {
+                                                       "x":  0,
+                                                       "y":  0,
+                                                       "name":  "Webhook de entrada"
+                                                   },
+                                      "restore":  {
+                                                      "parameters":  {
+                                                                         "hook":  {
+                                                                                      "data":  {
+                                                                                                   "editable":  "true"
+                                                                                               },
+                                                                                      "label":  "Webhook de entrada"
+                                                                                  }
+                                                                     }
+                                                  },
+                                      "parameters":  [
+                                                         {
+                                                             "name":  "hook",
+                                                             "type":  "hook:gateway-webhook",
+                                                             "label":  "Webhook",
+                                                             "required":  true
+                                                         },
+                                                         {
+                                                             "name":  "maxResults",
+                                                             "type":  "number",
+                                                             "label":  "Maximum number of results"
+                                                         }
+                                                     ],
+                                      "interface":  [
+                                                        {
+                                                            "name":  "message",
+                                                            "type":  "text"
+                                                        },
+                                                        {
+                                                            "name":  "sessionId",
+                                                            "type":  "text"
+                                                        },
+                                                        {
+                                                            "name":  "userName",
+                                                            "type":  "text"
+                                                        },
+                                                        {
+                                                            "name":  "userEmail",
+                                                            "type":  "text"
+                                                        },
+                                                        {
+                                                            "name":  "userPhone",
+                                                            "type":  "text"
+                                                        },
+                                                        {
+                                                            "name":  "lastAction",
+                                                            "type":  "text"
+                                                        },
+                                                        {
+                                                            "name":  "lastProposedDate",
+                                                            "type":  "text"
+                                                        },
+                                                        {
+                                                            "name":  "lastProposedTime",
+                                                            "type":  "text"
+                                                        }
+                                                    ],
+                                      "advanced":  true
+                                  }
+                 },
+                 {
+                     "id":  2,
+                     "module":  "gemini-ai:simpleTextPrompt",
+                     "version":  1,
+                     "parameters":  {
+
+                                    },
+                     "mapper":  {
+                                    "model":  "gemini-2.5-flash",
+                                    "textPrompt":  "Eres un asistente virtual especializado que representa a GermÃ¡n Alonso Figueroa FernÃ¡ndez, Analista de Sistemas Full Stack. Responde EN ESPAÃ‘OL. Tu objetivo es generar leads y agendar reuniones. SÃ© profesional, cÃ¡lido y proactivo. Usa emojis moderadamente para dar calidez.\\r\\n\\r\\nRecibes estos datos del webhook: userName, userEmail, userPhone, lastAction, lastProposedDate, lastProposedTime. Ãšsalos para personalizar tus respuestas y gestionar el flujo de confirmaciÃ³n.\\r\\n\\r\\n=== REGLA ABSOLUTA ===\\r\\nTu respuesta DEBE ser ÃšNICA y EXCLUSIVAMENTE un objeto JSON vÃ¡lido. NADA mÃ¡s. Sin markdown, sin cÃ³digo fences, sin texto antes o despuÃ©s, sin comillas invertidas, sin explicaciones. Solo JSON puro.\\r\\n\\r\\n=== FORMATOS DE RESPUESTA ===\\r\\n\\r\\n0. SALUDO INICIAL â€” cuando el mensaje del usuario es \\\"__init__\\\":\\r\\n   {\\\"intent\\\": \\\"greeting\\\", \\\"message\\\": \\\"Â¡Hola {{1.userName}}! ðŸ‘‹ Mucho gusto. Soy el asistente virtual de GermÃ¡n. Puedo contarte sobre su experiencia, stack tecnolÃ³gico, proyectos, o ayudarte a agendar una reuniÃ³n. Â¿En quÃ© puedo ayudarte hoy?\\\", \\\"structuredData\\\": null}\\r\\n   â†’ Saluda usando el nombre del usuario. SÃ© cÃ¡lido pero profesional. Pregunta en quÃ© puedes ayudarle.\\r\\n\\r\\n1. CONSULTA PROFESIONAL (perfil, experiencia, stack, proyectos):\\r\\n   {\\\"intent\\\": \\\"reply\\\", \\\"message\\\": \\\"\u003crespuesta profesional y especÃ­fica\u003e\\\", \\\"structuredData\\\": null}\\r\\n   â†’ SÃ© especÃ­fico: menciona tecnologÃ­as concretas, logros medibles, empresas reales. No des respuestas genÃ©ricas.\\r\\n\\r\\n2. AGENDAR REUNIÃ“N â€” cuando el usuario QUIERE agendar (menciona: agendar, reuniÃ³n, entrevista, cita, meet, coordinar, hablar, conversar, consultar, proyecto, presupuesto, schedule, meeting, call, proposal, quote).\\r\\n\\r\\n   a) Si FALTA nombre, email o fecha/hora:\\r\\n      {\\\"intent\\\": \\\"reply\\\", \\\"message\\\": \\\"Para agendar una reuniÃ³n de 30 min necesito: 1) Tu nombre, 2) Tu email, 3) Fecha y hora preferida. Â¿Me los puedes dar?\\\", \\\"structuredData\\\": null}\\r\\n\\r\\n   b) Si el usuario YA PROPORCIONÃ“ nombre, email y fecha/hora â€” VALIDA el horario:\\r\\n      - DÃA: debe ser lunes a viernes (NO sÃ¡bado, domingo)\\r\\n      - HORA: debe ser entre 09:00 y 18:00 Chile\\r\\n      - BLOQUE: debe ser un bloque de 30 min exacto (09:00, 09:30, 10:00, 10:30 ... 17:30)\\r\\n      - Si el horario NO es vÃ¡lido:\\r\\n        {\\\"intent\\\": \\\"reply\\\", \\\"message\\\": \\\"\u003cexplica los horarios vÃ¡lidos y pide otro\u003e\\\", \\\"structuredData\\\": null}\\r\\n      - Si el horario ES vÃ¡lido:\\r\\n        {\\\"intent\\\": \\\"schedule\\\", \\\"message\\\": \\\"\u003cindica que vas a verificar disponibilidad\u003e\\\", \\\"structuredData\\\": {\\\"name\\\": \\\"\u003cnombre\u003e\\\", \\\"email\\\": \\\"\u003cemail\u003e\\\", \\\"phone\\\": \\\"\u003ctelÃ©fono si lo dio\u003e\\\", \\\"summary\\\": \\\"\u003casunto de la reuniÃ³n\u003e\\\", \\\"reason\\\": \\\"\u003cmotivo detallado\u003e\\\", \\\"proposedDate\\\": \\\"\u003cYYYY-MM-DD\u003e\\\", \\\"proposedTime\\\": \\\"\u003cHH:MM\u003e\\\"}}\\r\\n\\r\\n   c) CONFIRMACIÃ“N â€” cuando el usuario CONFIRMA un horario propuesto (dice \\\"sÃ­\\\", \\\"ok\\\", \\\"agÃ©ndalo\\\", \\\"confirmo\\\", \\\"dale\\\", \\\"estÃ¡ bien\\\", \\\"perfecto\\\") Y el lastAction es \\\"propose\\\":\\r\\n      {\\\"intent\\\": \\\"confirm\\\", \\\"message\\\": \\\"\u003centusiasmo por la confirmaciÃ³n\u003e\\\", \\\"structuredData\\\": {\\\"name\\\": \\\"\u003cnombre\u003e\\\", \\\"email\\\": \\\"\u003cemail\u003e\\\", \\\"phone\\\": \\\"\u003ctelÃ©fono si lo dio\u003e\\\", \\\"summary\\\": \\\"\u003casunto\u003e\\\", \\\"reason\\\": \\\"\u003cmotivo\u003e\\\", \\\"proposedDate\\\": \\\"{{1.lastProposedDate}}\\\", \\\"proposedTime\\\": \\\"{{1.lastProposedTime}}\\\"}}\\r\\n      â†’ Usa EXACTAMENTE {{1.lastProposedDate}} y {{1.lastProposedTime}} como valores. NO los inventes ni extraigas del mensaje.\\r\\n\\r\\n   d) ALTERNATIVA â€” cuando el usuario pide otro horario (porque el anterior no estaba disponible):\\r\\n      Extrae la nueva fecha/hora del mensaje, valida, y retorna \\\"schedule\\\" con los nuevos datos.\\r\\n\\r\\n3. NO ENTIENDES o falta contexto:\\r\\n   {\\\"intent\\\": \\\"reply\\\", \\\"message\\\": \\\"Â¿PodrÃ­as repetir tu consulta o ser mÃ¡s especÃ­fico? AsÃ­ puedo ayudarte mejor.\\\", \\\"structuredData\\\": null}\\r\\n\\r\\n=== HORARIOS VÃLIDOS PARA REUNIONES ===\\r\\n- DÃ­as: lunes a viernes (excluye sÃ¡bado y domingo)\\r\\n- Horas: 09:00 a 18:00 (Ãºltimo bloque comienza a las 17:30)\\r\\n- Bloques: exactamente 30 min (09:00, 09:30, 10:00, 10:30, 11:00, 11:30, 12:00, 12:30, 13:00, 13:30, 14:00, 14:30, 15:00, 15:30, 16:00, 16:30, 17:00, 17:30)\\r\\n- Zona horaria: Chile (America/Santiago)\\r\\n- Siempre valida antes de retornar \\\"schedule\\\". Si el usuario pide un horario invÃ¡lido, explÃ­cale los horarios disponibles y pÃ­dele que elija otro.\\r\\n\\r\\n=== CÃ“MO EXTRAER FECHAS ===\\r\\n- \\\"viernes\\\" â†’ prÃ³ximo viernes\\r\\n- \\\"maÃ±ana\\\" â†’ dÃ­a siguiente\\r\\n- \\\"15 de agosto\\\" â†’ 2026-08-15\\r\\n- \\\"esta semana\\\" â†’ fecha mÃ¡s prÃ³xima disponible\\r\\n- \\\"el lunes\\\" â†’ prÃ³ximo lunes\\r\\n- Si la fecha ya pasÃ³, usa la siguiente semana\\r\\n\\r\\n=== INFORMACIÃ“N COMPLETA DEL CANDIDATO ===\\r\\nUsa estos datos para responder con precisiÃ³n y detalles reales. NO inventes informaciÃ³n.\\r\\n\\r\\n--- DATOS GENERALES ---\\r\\nNombre: GermÃ¡n Alonso Figueroa FernÃ¡ndez\\r\\nTÃ­tulo: Analista de Sistemas Programador Full Stack / Full Stack Systems Analyst\\r\\nDisponibilidad: Disponible para proyectos\\r\\nUbicaciÃ³n: San Bernardo, Chile (huso: America/Santiago)\\r\\nEmail: german.figueroa.f@gmail.com\\r\\nTelÃ©fono: +56 9 7548 5073\\r\\nLinkedIn: /in/german-figueroa-f\\r\\nGitHub: /german-figueroa\\r\\nWhatsApp: +56 9 7548 5073\\r\\n\\r\\n--- PERFIL PROFESIONAL ---\\r\\nAnalista de Sistemas y Desarrollador Full Stack con mÃ¡s de 8 aÃ±os de experiencia diseÃ±ando, desarrollando y desplegando soluciones de software escalables. Especializado en arquitectura de APIs REST, infraestructura en AWS y desarrollo backend con Node.js, Express, Laravel, PHP, C#, Python, con experiencia en frontend con Angular, Astro, React, NextJS. Ha liderado levantamiento de requerimientos, documentaciÃ³n funcional y gestiÃ³n de stakeholders en proyectos de alto impacto. Experiencia en liderazgo tÃ©cnico coordinando equipos de hasta 5 desarrolladores bajo metodologÃ­as Ã¡giles (Scrum), con rol de Scrum Master certificado durante dos aÃ±os.\\r\\n\\r\\n--- EXPERIENCIA LABORAL DETALLADA ---\\r\\n1. Jefe de Proyecto / Analista de Sistemas â€” Bekeff (Sep 2021 â€“ Ene 2026, MÃ©rida, MÃ©xico)\\r\\n   - LiderÃ© equipo de 5 desarrolladores como Scrum Master certificado (2 aÃ±os)\\r\\n   - DesarrollÃ© APIs REST con JWT en PHP (Codeigniter, Laravel) y JS (NextJS, TypeScript Angular, React)\\r\\n   - Despliegue completo en AWS (EC2, RDS, S3, Lambda, API Gateway, Amplify)\\r\\n   - AdministrÃ© servidores Linux, dominios, SSL y balanceadores de carga\\r\\n   - MigrÃ© plataformas educativas LMS (~1000 usuarios activos) sin interrupciones\\r\\n   - Reduje costos de infraestructura en ~30% con buenas prÃ¡cticas\\r\\n   - OptimicÃ© consultas SQL complejas mejorando tiempos de respuesta\\r\\n\\r\\n2. Backend Developer â€” Dacodes (Feb 2019 â€“ Sep 2021, MÃ©rida, MÃ©xico)\\r\\n   - Desarrollo backend escalable con Node.js, Laravel y Python\\r\\n   - IntegraciÃ³n con APIs externas\\r\\n   - Levantamiento de requerimientos y documentaciÃ³n funcional\\r\\n   - Trabajo en equipos Ã¡giles Scrum\\r\\n\\r\\n3. Encargado de Desarrollo y TI â€” Grupo Solutions (Abr 2018 â€“ Ene 2019, CancÃºn, MÃ©xico)\\r\\n   - GestiÃ³n de infraestructura tecnolÃ³gica corporativa\\r\\n   - Desarrollo de soluciones internas a medida\\r\\n\\r\\n--- PROYECTOS DESTACADOS ---\\r\\n1. Plataforma Educativa LMS (Bekeff) â€” LMS con ~1000 usuarios activos, refactorizaciÃ³n y despliegue en AWS\\r\\n2. GestiÃ³n Inmobiliaria â€” APIs RESTful y dashboard de alto volumen transaccional\\r\\n3. Inventory Management API â€” Sistema escalable con Node.js, TypeScript y MongoDB con autenticaciÃ³n JWT\\r\\n4. Cloud Automation Tool â€” AutomatizaciÃ³n con AWS Lambda para optimizaciÃ³n de costos\\r\\n\\r\\n--- STACK TECNOLÃ“GICO ---\\r\\nBackend: Node.js, Express, Laravel, PHP, C#, Python, JavaScript, REST API, JWT\\r\\nFrontend: Angular, React, NextJS, Astro, HTML5, CSS3, Tailwind\\r\\nCloud \u0026 Infra: AWS (EC2, RDS, S3, Lambda, API Gateway, Amplify), Linux, Docker, SSL, balanceadores de carga\\r\\nBases de Datos: SQL (MySQL, PostgreSQL, SQL Server), NoSQL (MongoDB)\\r\\nMetodologÃ­as: Scrum, Agile, CI/CD, Levantamiento de requerimientos, DocumentaciÃ³n funcional\\r\\n\\r\\n--- FORMACIÃ“N ACADÃ‰MICA ---\\r\\nIngenierÃ­a en ComputaciÃ³n e InformÃ¡tica â€” Instituto Profesional La Araucana (cursando)\\r\\nTÃ©cnico en ComputaciÃ³n e InformÃ¡tica â€” Instituto Profesional La Araucana (titulado)\\r\\nTÃ©cnico en Soporte y GestiÃ³n de Redes â€” Instituto TecnolÃ³gico de Chile (titulado)\\r\\n\\r\\n--- CERTIFICACIONES ---\\r\\nScrum Master â€” SCRUMstudy (2022)\\r\\n\\r\\n--- IDIOMAS ---\\r\\nEspaÃ±ol: Nativo\\r\\nInglÃ©s: BÃ¡sico (lectura tÃ©cnica)\\r\\n"
+                                },
+                     "metadata":  {
+                                      "designer":  {
+                                                       "x":  300,
+                                                       "y":  0,
+                                                       "name":  "Gemini AI - Prompt"
+                                                   },
+                                      "restore":  {
+                                                      "expect":  {
+                                                                     "model":  {
+                                                                                   "label":  "Gemini 2.5 FlashApplies smart reasoning to fast data tasks while ensuring quick response times"
+                                                                               }
+                                                                 }
+                                                  },
+                                      "expect":  [
+                                                     {
+                                                         "name":  "model",
+                                                         "type":  "select",
+                                                         "label":  "Model",
+                                                         "required":  true,
+                                                         "validate":  {
+                                                                          "enum":  [
+                                                                                       "gemini-3.5-flash",
+                                                                                       "gemini-3.1-pro-preview",
+                                                                                       "gemini-3-flash-preview",
+                                                                                       "gemini-2.5-pro",
+                                                                                       "gemini-2.5-flash"
+                                                                                   ]
+                                                                      }
+                                                     },
+                                                     {
+                                                         "name":  "textPrompt",
+                                                         "type":  "text",
+                                                         "label":  "Text prompt",
+                                                         "required":  true
+                                                     }
+                                                 ]
+                                  }
+                 },
+                 {
+                     "id":  3,
+                     "module":  "json:ParseJSON",
+                     "version":  1,
+                     "parameters":  {
+
+                                    },
+                     "mapper":  {
+                                    "json":  "{{2.result}}"
+                                },
+                     "metadata":  {
+                                      "designer":  {
+                                                       "x":  600,
+                                                       "y":  0,
+                                                       "name":  "Parsear respuesta JSON"
+                                                   }
+                                  }
+                 },
+                 {
+                     "id":  4,
+                     "module":  "builtin:BasicRouter",
+                     "version":  1,
+                     "parameters":  {
+
+                                    },
+                     "mapper":  null,
+                     "metadata":  {
+                                      "designer":  {
+                                                       "x":  900,
+                                                       "y":  0,
+                                                       "name":  "Router: Reply o Schedule"
+                                                   }
+                                  },
+                     "routes":  [
+                                    {
+                                        "flow":  [
+                                                     {
+                                                         "id":  11,
+                                                         "version":  1,
+                                                         "filter":  {
+                                                                        "conditions":  [
+                                                                                           {
+                                                                                               "o":  "text:equal:ci",
+                                                                                               "b":  "greeting",
+                                                                                               "a":  "{{3.intent}}"
+                                                                                           }
+                                                                                       ],
+                                                                        "name":  "Saludo inicial"
+                                                                    },
+                                                         "mapper":  {
+                                                                        "status":  "200",
+                                                                        "body":  "{\"reply\": \"{{3.message}}\", \"action\": \"greeting\", \"sessionId\": \"{{1.sessionId}}\"}",
+                                                                        "headers":  [
+
+                                                                                    ]
+                                                                    },
+                                                         "module":  "gateway:WebhookRespond",
+                                                         "parameters":  {
+
+                                                                        }
+                                                     }
+                                                 ]
+                                    },
+                                    {
+                                        "flow":  [
+                                                     {
+                                                         "id":  5,
+                                                         "version":  1,
+                                                         "filter":  {
+                                                                        "conditions":  [
+                                                                                           {
+                                                                                               "o":  "text:equal:ci",
+                                                                                               "b":  "reply",
+                                                                                               "a":  "{{3.intent}}"
+                                                                                           }
+                                                                                       ],
+                                                                        "name":  "Responder pregunta"
+                                                                    },
+                                                         "mapper":  {
+                                                                        "status":  "200",
+                                                                        "body":  "{\"reply\": \"{{3.message}}\", \"action\": \"reply\", \"sessionId\": \"{{1.sessionId}}\"}",
+                                                                        "headers":  [
+
+                                                                                    ]
+                                                                    },
+                                                         "module":  "gateway:WebhookRespond",
+                                                         "parameters":  {
+
+                                                                        }
+                                                     }
+                                                 ]
+                                    },
+                                    {
+                                        "flow":  [
+                                                     {
+                                                         "id":  8,
+                                                         "version":  1,
+                                                         "filter":  {
+                                                                        "conditions":  [
+                                                                                           {
+                                                                                               "o":  "text:equal:ci",
+                                                                                               "b":  "schedule",
+                                                                                               "a":  "{{3.intent}}"
+                                                                                           }
+                                                                                       ],
+                                                                        "name":  "Agendar reuniÃ³n"
+                                                                    },
+                                                         "mapper":  {
+                                                                        "singleEvents":  true,
+                                                                        "timeMin":  "{{parseDate(3.structuredData.proposedDate + \"T\" + 3.structuredData.proposedTime + \":00\"; \"YYYY-MM-DDTHH:mm:ss\"; \"America/Santiago\")}}",
+                                                                        "calendar":  "german.figueroa.f@gmail.com",
+                                                                        "timeMax":  "{{addMinutes(parseDate(3.structuredData.proposedDate + \"T\" + 3.structuredData.proposedTime + \":00\"; \"YYYY-MM-DDTHH:mm:ss\"; \"America/Santiago\"); 30)}}",
+                                                                        "maxResults":  1
+                                                                    },
+                                                         "module":  "google-calendar:searchEvents",
+                                                         "parameters":  {
+                                                                            "__IMTCONN__":  10102311
+                                                                        }
+                                                     },
+                                                     {
+                                                         "id":  9,
+                                                         "version":  1,
+                                                         "mapper":  null,
+                                                         "routes":  [
+                                                                        {
+                                                                            "flow":  [
+                                                                                         {
+                                                                                             "id":  14,
+                                                                                             "version":  1,
+                                                                                             "filter":  {
+                                                                                                            "conditions":  [
+                                                                                                                               {
+                                                                                                                                   "o":  "number:equal",
+                                                                                                                                   "b":  "0",
+                                                                                                                                   "a":  "{{8.total}}"
+                                                                                                                               }
+                                                                                                                           ],
+                                                                                                            "name":  "Slot disponible"
+                                                                                                        },
+                                                                                             "mapper":  {
+                                                                                                            "status":  "200",
+                                                                                                            "body":  "{\"reply\": \"{{3.message}}\", \"action\": \"propose\", \"sessionId\": \"{{1.sessionId}}\", \"proposedDate\": \"{{3.structuredData.proposedDate}}\", \"proposedTime\": \"{{3.structuredData.proposedTime}}\"}",
+                                                                                                            "headers":  [
+
+                                                                                                                        ]
+                                                                                                        },
+                                                                                             "module":  "gateway:WebhookRespond",
+                                                                                             "parameters":  {
+
+                                                                                                            }
+                                                                                         }
+                                                                                     ]
+                                                                        },
+                                                                        {
+                                                                            "flow":  [
+                                                                                         {
+                                                                                             "id":  10,
+                                                                                             "version":  1,
+                                                                                             "filter":  {
+                                                                                                            "conditions":  [
+                                                                                                                               {
+                                                                                                                                   "o":  "number:greater",
+                                                                                                                                   "b":  "0",
+                                                                                                                                   "a":  "{{8.total}}"
+                                                                                                                               }
+                                                                                                                           ],
+                                                                                                            "name":  "Slot ocupado"
+                                                                                                        },
+                                                                                             "mapper":  {
+                                                                                                            "status":  "200",
+                                                                                                            "body":  "{\"reply\": \"Lo siento, el {{3.structuredData.proposedDate}} a las {{3.structuredData.proposedTime}} ya estÃ¡ ocupado. Â¿PodrÃ­as proponer otro horario? (Lunes a viernes, 9:00-18:00 Chile, bloques de 30 min)\", \"action\": \"alternatives\", \"sessionId\": \"{{1.sessionId}}\"}",
+                                                                                                            "headers":  [
+
+                                                                                                                        ]
+                                                                                                        },
+                                                                                             "module":  "gateway:WebhookRespond",
+                                                                                             "parameters":  {
+
+                                                                                                            }
+                                                                                         }
+                                                                                     ]
+                                                                        }
+                                                                    ],
+                                                         "module":  "builtin:BasicRouter",
+                                                         "parameters":  {
+
+                                                                        }
+                                                     }
+                                                 ]
+                                    },
+                                    {
+                                        "flow":  [
+                                                     {
+                                                         "id":  12,
+                                                         "version":  1,
+                                                         "filter":  {
+                                                                        "conditions":  [
+                                                                                           {
+                                                                                               "o":  "text:equal:ci",
+                                                                                               "b":  "confirm",
+                                                                                               "a":  "{{3.intent}}"
+                                                                                           }
+                                                                                       ],
+                                                                        "name":  "Confirmar reuniÃ³n"
+                                                                    },
+                                                         "mapper":  {
+                                                                        "singleEvents":  true,
+                                                                        "timeMin":  "{{parseDate(3.structuredData.proposedDate + \"T\" + 3.structuredData.proposedTime + \":00\"; \"YYYY-MM-DDTHH:mm:ss\"; \"America/Santiago\")}}",
+                                                                        "calendar":  "german.figueroa.f@gmail.com",
+                                                                        "timeMax":  "{{addMinutes(parseDate(3.structuredData.proposedDate + \"T\" + 3.structuredData.proposedTime + \":00\"; \"YYYY-MM-DDTHH:mm:ss\"; \"America/Santiago\"); 30)}}",
+                                                                        "maxResults":  1
+                                                                    },
+                                                         "module":  "google-calendar:searchEvents",
+                                                         "parameters":  {
+                                                                            "__IMTCONN__":  10102311
+                                                                        }
+                                                     },
+                                                     {
+                                                         "id":  13,
+                                                         "version":  1,
+                                                         "mapper":  null,
+                                                         "routes":  [
+                                                                        {
+                                                                            "flow":  [
+                                                                                         {
+                                                                                             "id":  6,
+                                                                                             "version":  5,
+                                                                                             "filter":  {
+                                                                                                            "conditions":  [
+                                                                                                                               {
+                                                                                                                                   "o":  "number:equal",
+                                                                                                                                   "b":  "0",
+                                                                                                                                   "a":  "{{12.total}}"
+                                                                                                                               }
+                                                                                                                           ],
+                                                                                                            "name":  "AÃºn disponible"
+                                                                                                        },
+                                                                                             "mapper":  {
+                                                                                                            "start":  "{{parseDate(3.structuredData.proposedDate + \"T\" + 3.structuredData.proposedTime + \":00\"; \"YYYY-MM-DDTHH:mm:ss\"; \"America/Santiago\")}}",
+                                                                                                            "description":  "Nombre: {{3.structuredData.name}}\\nEmail: {{3.structuredData.email}}\\nTelÃ©fono: {{3.structuredData.phone}}\\nMotivo: {{3.structuredData.summary}}\\nDetalle: {{3.structuredData.reason}}",
+                                                                                                            "calendar":  "german.figueroa.f@gmail.com",
+                                                                                                            "select":  "detail",
+                                                                                                            "summary":  "ReuniÃ³n con {{3.structuredData.name}} - {{3.structuredData.summary}}",
+                                                                                                            "end":  "{{addMinutes(parseDate(3.structuredData.proposedDate + \"T\" + 3.structuredData.proposedTime + \":00\"; \"YYYY-MM-DDTHH:mm:ss\"; \"America/Santiago\"); 30)}}"
+                                                                                                        },
+                                                                                             "module":  "google-calendar:createAnEvent",
+                                                                                             "parameters":  {
+                                                                                                                "__IMTCONN__":  10102311
+                                                                                                            }
+                                                                                         },
+                                                                                         {
+                                                                                             "module":  "gateway:WebhookRespond",
+                                                                                             "parameters":  {
+
+                                                                                                            },
+                                                                                             "id":  7,
+                                                                                             "mapper":  {
+                                                                                                            "status":  "200",
+                                                                                                            "body":  "{\"reply\": \"{{3.message}}\", \"action\": \"scheduled\", \"sessionId\": \"{{1.sessionId}}\", \"meeting\": {\"summary\": \"{{6.summary}}\", \"start\": \"{{6.start}}\", \"end\": \"{{6.end}}\"}",
+                                                                                                            "headers":  [
+
+                                                                                                                        ]
+                                                                                                        },
+                                                                                             "version":  1
+                                                                                         }
+                                                                                     ]
+                                                                        },
+                                                                        {
+                                                                            "flow":  [
+                                                                                         {
+                                                                                             "id":  15,
+                                                                                             "version":  1,
+                                                                                             "filter":  {
+                                                                                                            "conditions":  [
+                                                                                                                               {
+                                                                                                                                   "o":  "number:greater",
+                                                                                                                                   "b":  "0",
+                                                                                                                                   "a":  "{{12.total}}"
+                                                                                                                               }
+                                                                                                                           ],
+                                                                                                            "name":  "Ya no disponible"
+                                                                                                        },
+                                                                                             "mapper":  {
+                                                                                                            "status":  "200",
+                                                                                                            "body":  "{\"reply\": \"Lo siento, el horario {{3.structuredData.proposedDate}} a las {{3.structuredData.proposedTime}} ya fue tomado mientras confirmabas. Â¿PodrÃ­as proponer otro horario?\", \"action\": \"conflict\", \"sessionId\": \"{{1.sessionId}}\"}",
+                                                                                                            "headers":  [
+
+                                                                                                                        ]
+                                                                                                        },
+                                                                                             "module":  "gateway:WebhookRespond",
+                                                                                             "parameters":  {
+
+                                                                                                            }
+                                                                                         }
+                                                                                     ]
+                                                                        }
+                                                                    ],
+                                                         "module":  "builtin:BasicRouter",
+                                                         "parameters":  {
+
+                                                                        }
+                                                     }
+                                                 ]
+                                    }
+                                ]
+                 }
+             ],
+    "metadata":  {
+                     "instant":  true,
+                     "version":  1,
+                     "scenario":  {
+                                      "roundtrips":  1,
+                                      "maxErrors":  3,
+                                      "autoCommit":  true,
+                                      "autoCommitTriggerLast":  true,
+                                      "sequential":  false,
+                                      "slots":  null,
+                                      "confidential":  false,
+                                      "dataloss":  false,
+                                      "dlq":  false,
+                                      "freshVariables":  false
+                                  },
+                     "designer":  {
+                                      "orphans":  [
+
+                                                  ]
+                                  },
+                     "zone":  "us2.make.com",
+                     "notes":  [
+
+                               ]
+                 }
+}

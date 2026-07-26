@@ -1,0 +1,18 @@
+---
+export interface Props {
+  id?: string;
+  class?: string;
+  container?: boolean;
+  bg?: 'default' | 'muted';
+}
+
+const { id, bg = 'default', class: className } = Astro.props;
+const bgClass = bg === 'muted' ? 'bg-muted/50' : '';
+const classes = ['py-section-gap-light lg:py-section-gap px-margin-mobile lg:px-margin-desktop', bgClass, className].filter(Boolean).join(' ');
+---
+
+<section {id} class={classes}>
+  <div class="max-w-container mx-auto">
+    <slot />
+  </div>
+</section>

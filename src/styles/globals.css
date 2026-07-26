@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-bg: #F8F9FA;
+    --color-fg: #064E3B;
+    --color-primary: #10B981;
+    --color-primary-fg: #FFFFFF;
+    --color-primary-hover: #059669;
+    --color-primary-container: #D1FAE5;
+    --color-primary-container-fg: #064E3B;
+    --color-muted: #F3F4F6;
+    --color-muted-fg: #374151;
+    --color-border: #E5E7EB;
+    --color-card: #FFFFFF;
+    --color-card-fg: #064E3B;
+    --color-surface: #F8F9FA;
+    --color-surface-dim: #D9DADB;
+    --color-surface-container: #EDEEEF;
+    --color-surface-low: #F3F4F5;
+    --color-surface-variant: #E1E3E4;
+  }
+
+  [data-theme="dark"] {
+    --color-bg: #0A0F0B;
+    --color-fg: #DDE4DD;
+    --color-primary: #4EDEA3;
+    --color-primary-fg: #0A0F0B;
+    --color-primary-hover: #34D399;
+    --color-primary-container: #005238;
+    --color-primary-container-fg: #C4F8D6;
+    --color-muted: #111A13;
+    --color-muted-fg: #C2C9C1;
+    --color-border: #1A2B1E;
+    --color-card: rgba(17, 26, 19, 0.6);
+    --color-card-fg: #DDE4DD;
+    --color-surface: #0A0F0B;
+    --color-surface-dim: #050806;
+    --color-surface-container: #1D261F;
+    --color-surface-low: #19221B;
+    --color-surface-variant: #2F3632;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    font-family: 'Inter', sans-serif;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  ::selection {
+    background-color: var(--color-primary-container);
+    color: var(--color-primary-container-fg);
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-bg);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-muted-fg);
+  }
+}
+
+@layer components {
+  .glass-card {
+    background: var(--color-card);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--color-border);
+    transition: all 0.3s ease;
+  }
+  .glass-card:hover {
+    border-color: var(--color-primary);
+  }
+
+  .dot-pattern {
+    background-image: radial-gradient(var(--color-primary) 0.5px, transparent 0.5px);
+    background-size: 24px 24px;
+  }
+
+  .bg-blob {
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.4;
+  }
+
+  .section-hidden {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  .section-visible {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  }
+
+  .nav-hidden {
+    transform: translateY(-100%);
+  }
+  .nav-visible {
+    transform: translateY(0);
+    transition: transform 0.3s ease;
+  }
+
+  .grayscale-img {
+    filter: grayscale(100%);
+    transition: filter 0.7s ease;
+  }
+  .grayscale-img:hover {
+    filter: grayscale(0%);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}

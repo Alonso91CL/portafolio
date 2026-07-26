@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "make-scenario-building": {
+      "source": "integromat/make-skills",
+      "sourceType": "github",
+      "skillPath": "skills/make-scenario-building/SKILL.md",
+      "computedHash": "60f550cdd76dc66ee2aa7c23db6ab0a8a207ffeeae857ff5e01877b630fc73a4"
+    }
+  }
+}

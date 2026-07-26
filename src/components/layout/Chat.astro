@@ -1,0 +1,332 @@
+---
+const webhookUrl = import.meta.env.PUBLIC_CHAT_WEBHOOK_URL || 'https://hook.make.com/your-webhook-url';
+const initialMessage = '¡Hola! Soy el asistente virtual de Germán. Puedo responderte preguntas sobre su experiencia, stack técnico, proyectos, o ayudarte a agendar una reunión. ¿En qué puedo ayudarte?';
+---
+
+<button
+  id="chat-btn"
+  data-webhook-url={webhookUrl}
+  class="fixed bottom-6 left-24 z-40 flex items-center justify-center w-14 h-14 rounded-full bg-primary text-primary-fg shadow-lg hover:shadow-xl transition-all active:scale-95"
+  aria-label="Abrir chat"
+>
+  <span class="material-symbols-outlined text-2xl">chat</span>
+</button>
+
+<script>
+  (function () {
+    const btn = document.getElementById('chat-btn');
+    const WEBHOOK_URL = btn ? btn.dataset.webhookUrl : '';
+    const INITIAL_MSG = '¡Hola! Soy el asistente virtual de Germán. Puedo responderte preguntas sobre su experiencia, stack técnico, proyectos, o ayudarte a agendar una reunión. ¿En qué puedo ayudarte?';
+
+    let isOpen = false;
+    let messages = [];
+    let loading = false;
+    let sessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+    let lastAction = null;
+    let lastProposedDate = null;
+    let lastProposedTime = null;
+    let userInfo = getUserInfo();
+    let initDone = !!userInfo;
+
+    function getUserInfo() {
+      const name = sessionStorage.getItem('chat_user_name');
+      if (!name) return null;
+      return {
+        name: name,
+        email: sessionStorage.getItem('chat_user_email') || '',
+        phone: sessionStorage.getItem('chat_user_phone') || '',
+      };
+    }
+
+    function getSessionId() {
+      let id = sessionStorage.getItem('chat_session_id');
+      if (!id) {
+        id = 'session_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+        sessionStorage.setItem('chat_session_id', id);
+      }
+      return id;
+    }
+
+    function renderModal() {
+      let existing = document.getElementById('chat-modal');
+      if (existing) existing.remove();
+      if (!isOpen) return;
+
+      const overlay = document.createElement('div');
+      overlay.id = 'chat-modal';
+      overlay.className = 'fixed inset-0 z-50 flex items-end sm:items-end justify-center sm:justify-end p-4 sm:p-6';
+
+      const backdrop = document.createElement('div');
+      backdrop.className = 'absolute inset-0 bg-black/40';
+      backdrop.addEventListener('click', closeChat);
+      overlay.appendChild(backdrop);
+
+      const modal = document.createElement('div');
+      modal.className = 'relative w-full max-w-md h-[520px] sm:h-[560px] rounded-2xl shadow-2xl flex flex-col overflow-hidden';
+      modal.style.cssText = 'background: var(--color-card); border: 1px solid var(--color-border); animation: chat-open 0.25s ease-out;';
+
+      modal.innerHTML = renderHeader() + (userInfo ? renderConversation() : renderForm());
+      overlay.appendChild(modal);
+      document.body.appendChild(overlay);
+
+      document.getElementById('chat-close-btn').addEventListener('click', closeChat);
+
+      if (userInfo) {
+        bindConversationEvents();
+      } else {
+        bindFormEvents();
+      }
+    }
+
+    function renderHeader() {
+      return `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--color-border);background:var(--color-surface-container);">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--color-primary);display:flex;align-items:center;justify-content:center;">
+              <span class="material-symbols-outlined" style="color:var(--color-primary-fg);font-size:18px;">smart_toy</span>
+            </div>
+            <div>
+              <p style="font-family:'Space Grotesk',sans-serif;font-size:13px;letter-spacing:0.05em;font-weight:500;color:var(--color-fg);">Asistente Virtual</p>
+              <p style="font-size:12px;color:var(--color-muted-fg);">Online</p>
+            </div>
+          </div>
+          <button id="chat-close-btn" style="width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;border:none;background:transparent;cursor:pointer;color:var(--color-muted-fg);">
+            <span class="material-symbols-outlined" style="font-size:20px;">close</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderForm() {
+      return `
+        <div id="chat-form-container" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 32px;">
+          <div style="width:48px;height:48px;border-radius:50%;background:var(--color-primary);display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
+            <span class="material-symbols-outlined" style="color:var(--color-primary-fg);font-size:24px;">person</span>
+          </div>
+          <h3 style="font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:600;color:var(--color-fg);margin-bottom:8px;text-align:center;">Antes de comenzar</h3>
+          <p style="font-size:14px;color:var(--color-muted-fg);margin-bottom:24px;text-align:center;">Déjame saber quién eres para darte un saludo personalizado</p>
+          <input id="form-name" type="text" placeholder="Tu nombre *"
+            style="width:100%;background:var(--color-surface-dim);border:1px solid var(--color-border);border-radius:12px;padding:12px 16px;font-size:16px;color:var(--color-fg);outline:none;margin-bottom:12px;">
+          <input id="form-email" type="email" placeholder="Tu email *"
+            style="width:100%;background:var(--color-surface-dim);border:1px solid var(--color-border);border-radius:12px;padding:12px 16px;font-size:16px;color:var(--color-fg);outline:none;margin-bottom:12px;">
+          <input id="form-phone" type="tel" placeholder="Tu teléfono (opcional)"
+            style="width:100%;background:var(--color-surface-dim);border:1px solid var(--color-border);border-radius:12px;padding:12px 16px;font-size:16px;color:var(--color-fg);outline:none;margin-bottom:24px;">
+          <button id="form-submit"
+            style="width:100%;padding:12px;border-radius:12px;background:var(--color-primary);color:var(--color-primary-fg);border:none;font-size:16px;font-weight:500;cursor:pointer;">
+            Comenzar
+          </button>
+          <p id="form-error" style="font-size:13px;color:#ef4444;text-align:center;margin-top:12px;display:none;">Por favor ingresa tu nombre y email</p>
+        </div>
+      `;
+    }
+
+    function renderConversation() {
+      return `
+        <div id="chat-messages" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth;"></div>
+        <div style="border-top:1px solid var(--color-border);padding:16px;background:var(--color-surface-container);">
+          <div style="display:flex;gap:8px;">
+            <input id="chat-input" type="text" placeholder="Escribe tu mensaje..."
+              style="flex:1;background:var(--color-surface-dim);border:1px solid var(--color-border);border-radius:12px;padding:10px 16px;font-size:16px;color:var(--color-fg);outline:none;">
+            <button id="chat-send-btn" style="width:44px;height:44px;border-radius:12px;background:var(--color-primary);color:var(--color-primary-fg);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+              <span class="material-symbols-outlined" style="font-size:20px;">send</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindFormEvents() {
+      const nameInput = document.getElementById('form-name');
+      const emailInput = document.getElementById('form-email');
+      const phoneInput = document.getElementById('form-phone');
+      const submitBtn = document.getElementById('form-submit');
+      const errorEl = document.getElementById('form-error');
+
+      function submitForm() {
+        const name = nameInput.value.trim();
+        const email = emailInput.value.trim();
+        if (!name || !email) {
+          errorEl.style.display = 'block';
+          return;
+        }
+        errorEl.style.display = 'none';
+        sessionStorage.setItem('chat_user_name', name);
+        sessionStorage.setItem('chat_user_email', email);
+        sessionStorage.setItem('chat_user_phone', phoneInput.value.trim());
+        userInfo = { name, email, phone: phoneInput.value.trim() };
+        initDone = true;
+        renderModal();
+        sendInitMessage();
+      }
+
+      submitBtn.addEventListener('click', submitForm);
+      nameInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') submitForm(); });
+      emailInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') submitForm(); });
+      phoneInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') submitForm(); });
+      nameInput.focus();
+    }
+
+    function bindConversationEvents() {
+      const input = document.getElementById('chat-input');
+      const sendBtn = document.getElementById('chat-send-btn');
+      if (!input || !sendBtn) return;
+
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+      sendBtn.addEventListener('click', sendMessage);
+      renderMessages();
+      input.focus();
+    }
+
+    async function sendInitMessage() {
+      loading = true;
+      renderMessages();
+      try {
+        const res = await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: '__init__',
+            sessionId: getSessionId(),
+            userName: userInfo.name,
+            userEmail: userInfo.email,
+            userPhone: userInfo.phone || '',
+            lastAction: null,
+            lastProposedDate: null,
+            lastProposedTime: null,
+          }),
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const reply = data.reply || '¡Hola ' + userInfo.name + '! ¿En qué puedo ayudarte?';
+        messages.push({ role: 'assistant', content: reply });
+        trackAction(data);
+      } catch {
+        messages.push({ role: 'assistant', content: '¡Hola ' + userInfo.name + '! ¿En qué puedo ayudarte?' });
+      } finally {
+        loading = false;
+        renderMessages();
+        const inputEl = document.getElementById('chat-input');
+        if (inputEl) inputEl.focus();
+      }
+    }
+
+    function trackAction(data) {
+      if (data.action) lastAction = data.action;
+      if (data.proposedDate) lastProposedDate = data.proposedDate;
+      if (data.proposedTime) lastProposedTime = data.proposedTime;
+    }
+
+    function renderMessages() {
+      const container = document.getElementById('chat-messages');
+      if (!container) return;
+      container.innerHTML = '';
+
+      messages.forEach(function (msg) {
+        const div = document.createElement('div');
+        div.style.cssText = 'display:flex;' + (msg.role === 'user' ? 'justify-content:flex-end;' : 'justify-content:flex-start;');
+        const bubble = document.createElement('div');
+        bubble.style.cssText = 'max-width:85%;border-radius:16px;padding:10px 16px;font-size:16px;line-height:1.6;white-space:pre-wrap;word-break:break-word;';
+        if (msg.role === 'user') {
+          bubble.style.cssText += 'background:var(--color-primary);color:var(--color-primary-fg);border-bottom-right-radius:6px;';
+        } else {
+          bubble.style.cssText += 'background:var(--color-surface-container);color:var(--color-fg);border-bottom-left-radius:6px;border:1px solid var(--color-border);';
+        }
+        bubble.textContent = msg.content;
+        div.appendChild(bubble);
+        container.appendChild(div);
+      });
+
+      if (loading) {
+        const div = document.createElement('div');
+        div.style.cssText = 'display:flex;justify-content:flex-start;';
+        const dots = document.createElement('div');
+        dots.style.cssText = 'display:flex;gap:6px;padding:12px 16px;background:var(--color-surface-container);border-radius:16px;border-bottom-left-radius:6px;border:1px solid var(--color-border);';
+        for (let i = 0; i < 3; i++) {
+          const dot = document.createElement('span');
+          dot.style.cssText = 'width:8px;height:8px;border-radius:50%;background:var(--color-muted-fg);animation:bounce 1.4s infinite ease-in-out;';
+          dot.style.animationDelay = (i * 150) + 'ms';
+          dots.appendChild(dot);
+        }
+        div.appendChild(dots);
+        container.appendChild(div);
+      }
+      container.scrollTop = container.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('chat-input');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text || loading) return;
+      input.value = '';
+      messages.push({ role: 'user', content: text });
+      loading = true;
+      renderMessages();
+
+      try {
+        const res = await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: text,
+            sessionId: getSessionId(),
+            userName: userInfo.name,
+            userEmail: userInfo.email,
+            userPhone: userInfo.phone || '',
+            lastAction: lastAction,
+            lastProposedDate: lastProposedDate,
+            lastProposedTime: lastProposedTime,
+          }),
+        });
+
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const reply = data.reply || 'Disculpa, no pude procesar tu mensaje. ¿Podrías intentarlo de nuevo?';
+        messages.push({ role: 'assistant', content: reply });
+        trackAction(data);
+      } catch {
+        messages.push({ role: 'assistant', content: 'Ocurrió un error al conectar con el servidor. Por favor, intenta más tarde.' });
+      } finally {
+        loading = false;
+        renderMessages();
+        const inputEl = document.getElementById('chat-input');
+        if (inputEl) inputEl.focus();
+      }
+    }
+
+    function openChat() {
+      if (isOpen) return;
+      isOpen = true;
+      renderModal();
+    }
+
+    function closeChat() {
+      isOpen = false;
+      const el = document.getElementById('chat-modal');
+      if (el) el.remove();
+    }
+
+    if (btn) btn.addEventListener('click', openChat);
+
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes chat-open {
+        from { opacity: 0; transform: translateY(16px) scale(0.96); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes bounce {
+        0%, 80%, 100% { transform: scale(0); }
+        40% { transform: scale(1); }
+      }
+      #chat-input::placeholder { color: var(--color-muted-fg); opacity: 0.5; }
+      #chat-input:focus { border-color: var(--color-primary); box-shadow: 0 0 0 1px var(--color-primary); }
+      #form-name:focus, #form-email:focus, #form-phone:focus { border-color: var(--color-primary); box-shadow: 0 0 0 1px var(--color-primary); }
+    `;
+    document.head.appendChild(style);
+  })();
+</script>

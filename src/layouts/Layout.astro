@@ -1,0 +1,65 @@
+---
+import '../styles/globals.css';
+import { siteTitleLong } from '../data/navigation';
+import WhatsAppButton from '../components/layout/WhatsAppButton.astro';
+import ScrollToTop from '../components/layout/ScrollToTop.astro';
+import Chat from '../components/layout/Chat.astro';
+---
+
+<!DOCTYPE html>
+<html data-theme="light" lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{siteTitleLong}</title>
+    <meta name="description" content="Portafolio profesional de Germán Alonso Figueroa Fernández - Full Stack Systems Analyst" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+
+    <script is:inline>
+      (function () {
+        const stored = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = stored ? stored : prefersDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+  </head>
+  <body class="font-body text-body-md overflow-x-hidden">
+    <slot />
+    <WhatsAppButton />
+    <ScrollToTop />
+    <Chat />
+
+    <script>
+      const revealCallback = (entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.remove('section-hidden');
+            entry.target.classList.add('section-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      };
+
+      const revealOptions = { threshold: 0.15, rootMargin: '0px 0px -50px 0px' };
+      const observer = new IntersectionObserver(revealCallback, revealOptions);
+
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.section-reveal').forEach((section) => {
+          section.classList.add('section-hidden');
+          observer.observe(section);
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+---
+---
+
+<button
+  id="scroll-to-top"
+  class="fixed bottom-6 right-6 z-50 flex items-center justify-center w-14 h-14 rounded-full bg-primary text-primary-fg shadow-lg hover:shadow-xl transition-all active:scale-95 opacity-0 pointer-events-none"
+  aria-label="Volver arriba"
+>
+  <span class="material-symbols-outlined text-2xl">arrow_upward</span>
+</button>
+
+<script>
+  const btn = document.getElementById('scroll-to-top');
+  if (btn) {
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 400) {
+        btn.classList.remove('opacity-0', 'pointer-events-none');
+        btn.classList.add('opacity-100');
+      } else {
+        btn.classList.remove('opacity-100');
+        btn.classList.add('opacity-0', 'pointer-events-none');
+      }
+    });
+    btn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+</script>

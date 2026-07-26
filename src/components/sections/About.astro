@@ -1,0 +1,17 @@
+---
+import Section from '../ui/Section.astro';
+import { profile } from '../../data/profile';
+---
+
+<Section id="about">
+  <h2 class="font-display text-headline-lg mb-8 flex items-center gap-4">
+    <span class="text-primary">01.</span>
+    Sobre mí
+    <span class="h-px bg-border flex-grow hidden lg:block"></span>
+  </h2>
+  <div class="space-y-6 text-muted-fg font-body text-body-lg leading-relaxed">
+    {profile.bio.map((paragraph) => (
+      <p>{paragraph}</p>
+    ))}
+  </div>
+</Section>
